@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   ForbiddenException,
   Get,
@@ -30,8 +31,11 @@ export class OidcController {
     @Param('provider') provider: string,
     @Query('redirectTo') redirectTo?: string,
   ) {
-    // Account linking is intentionally unavailable until reviewed.
-    return this.oidc.start(provider, { redirectTo });
+    // The post-login destination is configured server-side, never from the request.
+    if (redirectTo !== undefined) {
+      throw new BadRequestException('Custom OIDC redirect is not enabled');
+    }
+    return this.oidc.start(provider);
   }
 
   @Get(':provider/callback')
