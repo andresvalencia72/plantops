@@ -34,6 +34,14 @@ PlantOps es un proyecto de portfolio de ingeniería industrial B2B. El desarroll
 
 Leer en orden: `docs/README.md`, `docs/product/domain-model.md`, `docs/plan/first-slice.md`, ADR relevantes. Comprobar `git status` y los archivos reales. Proponer la mínima tarea implementable; si el usuario no pidió código, acompañar con decisiones y revisión.
 
-## Estado de arranque
+## Estado de integración — 2026-12-01
 
-Repositorio con documentación y frontend de demostración en ramas de PR apiladas; no existe backend ni autenticación, tenancy o CI productiva validada. Los prototipos v0.4 anteriores son referencia estética, no código de producción.
+El bootstrap fue el estado inicial del repositorio. A 2026-12-01, las PR
+#47–#50 están fusionadas en `main`, que incluye backend NestJS/PostgreSQL,
+sesiones, interfaces HTTP protegidas y el reporte de incidencias
+`POST /organizations/:organizationId/incidents`. Google OIDC por invitación
+se ha validado en un piloto local; no equivale a despliegue público.
+Las PR #51–#58 siguen pendientes de integración y validación; no se afirma
+CI verde ni disponibilidad en producción. Tests de backend solo contra bases
+descartables `*_test`; no usar `plantops_dev` del piloto para validar cambios.
+Los prototipos v0.4 anteriores son referencia estética, no código de producción.
