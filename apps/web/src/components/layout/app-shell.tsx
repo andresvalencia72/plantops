@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { ColorTheme, DemoOrganization, Screen } from '@/app/types'
 import { Sidebar } from './sidebar'
@@ -20,6 +20,16 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false)
   const menuTriggerRef = useRef<HTMLButtonElement>(null)
 
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMobileOpen(false)
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
+
   return (
     <div className="flex min-h-svh bg-background text-foreground">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-primary focus:p-3 focus:text-primary-foreground">
@@ -36,7 +46,7 @@ export function AppShell({
           onMenuOpen={() => setMobileOpen(true)}
           menuTriggerRef={menuTriggerRef}
         />
-        <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-7 sm:px-7 lg:py-9">
+        <main id="main-content" className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-7 sm:px-8 lg:py-9">
           {children}
         </main>
       </div>

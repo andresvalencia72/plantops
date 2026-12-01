@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = new URL('../', import.meta.url).pathname
+const root = fileURLToPath(new URL('../', import.meta.url))
 const suffixes = new Set(['.ts', '.tsx', '.js', '.mjs', '.css', '.md', '.json'])
 const ignored = new Set(['.git', '.engram', '.codegraph', 'node_modules', 'dist', 'build', 'coverage'])
 const generated = new Set(['package-lock.json'])
@@ -11,6 +12,8 @@ function inspect(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) {
+      // Third-party Unslop skill is vendored verbatim, not hand-written PlantOps code.
+      if (relative(root, path) === '.agents/skills/unslop') continue
       if (!ignored.has(entry.name)) inspect(path)
       continue
     }

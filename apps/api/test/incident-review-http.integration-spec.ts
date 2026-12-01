@@ -79,11 +79,11 @@ describe('HTTP UC-03 — initiate an audited review with a real synthetic sessio
       { id: ids.orgB, name: 'Review HTTP tenant B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.msA, userId: ids.supA, role: 'SUPERVISOR', organizationId: ids.orgA },
-      { id: ids.ms2A, userId: ids.sup2A, role: 'SUPERVISOR', organizationId: ids.orgA },
-      { id: ids.mmA, userId: ids.memberA, role: 'MEMBER', organizationId: ids.orgA },
-      { id: ids.mtA, userId: ids.techA, role: 'TECHNICIAN', organizationId: ids.orgA },
-      { id: ids.msB, userId: ids.supB, role: 'SUPERVISOR', organizationId: ids.orgB },
+      { id: ids.msA, userId: ids.supA, role: 'SUPERVISOR', organizationId: ids.orgA, status: 'ACTIVE' },
+      { id: ids.ms2A, userId: ids.sup2A, role: 'SUPERVISOR', organizationId: ids.orgA, status: 'ACTIVE' },
+      { id: ids.mmA, userId: ids.memberA, role: 'MEMBER', organizationId: ids.orgA, status: 'ACTIVE' },
+      { id: ids.mtA, userId: ids.techA, role: 'TECHNICIAN', organizationId: ids.orgA, status: 'ACTIVE' },
+      { id: ids.msB, userId: ids.supB, role: 'SUPERVISOR', organizationId: ids.orgB, status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'REV-HTTP-A', name: 'A motor' },

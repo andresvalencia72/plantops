@@ -1,13 +1,17 @@
 # Documentación técnica — PlantOps
 
-**Estado:** desarrollo Sprint 1 en PR draft apiladas · **Última revisión:** 2026-11-11 · **Idioma:** español (README público ES/EN).
+**Estado:** desarrollo Sprint 1, PR #47–#50 integradas en `main`; #51–#58 pendientes · **Última revisión:** 2026-12-01 · **Idioma:** español (README público ES/EN).
 
 Este directorio es la **fuente de verdad técnica** del proyecto. El [README raíz](../README.md) presenta el producto al público; los documentos de aquí especifican sus reglas, decisiones, arquitectura candidata y criterios de calidad. El tablero de GitHub contiene trabajo accionable y los PR contienen evidencia de implementación. Notion enlaza el estado del proyecto, no duplica estos documentos.
 
-> **Alcance real:** `main` conserva la documentación de arranque; en las PR
-> apiladas ya existen NestJS, PostgreSQL, autenticación por sesión e interfaces
-> HTTP protegidas. El frontend demo sigue aislado de los datos reales.
-> El POST de incidencias está en PR draft, **sin despliegue público**. El prototipo visual **v0.4** fue aceptado como dirección estética, no como código de producción ni contrato técnico.
+> **Alcance real (2026-12-01):** `main` incorpora las PR #47–#50, con
+> backend NestJS/PostgreSQL, autenticación por sesión e interfaces HTTP
+> protegidas, incluido `POST /organizations/:organizationId/incidents`.
+> El frontend demo sigue aislado de los datos reales; el piloto OIDC local
+> no equivale a despliegue público. Las PR #51–#58 siguen pendientes de
+> integración y validación, sin afirmar CI verde. **Sin despliegue público**.
+> El prototipo visual **v0.4** fue aceptado como dirección estética, no como
+> código de producción ni contrato técnico.
 
 ## Ruta de lectura sugerida
 
@@ -19,7 +23,7 @@ Este directorio es la **fuente de verdad técnica** del proyecto. El [README ra�
 | 4 | [Sistema visual](design/visual-system.md) | Referencia v0.4, componentes, accesibilidad |
 | 5 | [Arquitectura candidata](architecture/overview.md) | Contexto, contenedores y límites |
 | 6 | [Arquitectura frontend](architecture/frontend.md) | Organización React, mocks y contratos |
-| 7 | [Borrador de API](architecture/api-contracts.md) | Recursos implementados en PR draft y propuestas pendientes |
+| 7 | [Borrador de API](architecture/api-contracts.md) | Recursos integrados, cambios en PR draft y propuestas pendientes |
 | 8 | [ADR y decisiones pendientes](adr/README.md) | Hipótesis, alternativas, razones |
 | 9 | [Estrategia de pruebas](quality/testing.md) | Qué verificar, desde el primer corte |
 | 9b | [E2E real de incidencias](quality/incident-report-browser-e2e.md) | Navegador, PostgreSQL temporal y seguridad del laboratorio |
@@ -45,7 +49,7 @@ Este directorio es la **fuente de verdad técnica** del proyecto. El [README ra�
 
 | Artefacto | Ubicación | Regla |
 | --- | --- | --- |
-| Código | `apps/` cuando se cree | Lo escribe el desarrollador, con revisión |
+| Código | `apps/` | Lo escribe el desarrollador, con revisión |
 | Requisitos, C4, ADR | `docs/` | Versionados junto al código |
 | Tareas de funcionalidad | GitHub Issues/Project | Criterios verificables; no copiar todo el documento |
 | Revisiones | GitHub Pull Requests | Diff, capturas, pruebas y limitaciones |

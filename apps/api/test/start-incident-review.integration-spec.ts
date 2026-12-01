@@ -83,11 +83,11 @@ describe('UC-03: audited review transaction and tenant isolation', () => {
       { id: ids.orgB, name: 'Review test tenant B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.msA, userId: ids.superA, organizationId: ids.orgA, role: 'SUPERVISOR' },
-      { id: ids.ms2A, userId: ids.super2A, organizationId: ids.orgA, role: 'SUPERVISOR' },
-      { id: ids.mmA, userId: ids.memberA, organizationId: ids.orgA, role: 'MEMBER' },
-      { id: ids.mtA, userId: ids.techA, organizationId: ids.orgA, role: 'TECHNICIAN' },
-      { id: ids.msB, userId: ids.superB, organizationId: ids.orgB, role: 'SUPERVISOR' },
+      { id: ids.msA, userId: ids.superA, organizationId: ids.orgA, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.ms2A, userId: ids.super2A, organizationId: ids.orgA, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.mmA, userId: ids.memberA, organizationId: ids.orgA, role: 'MEMBER', status: 'ACTIVE' },
+      { id: ids.mtA, userId: ids.techA, organizationId: ids.orgA, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.msB, userId: ids.superB, organizationId: ids.orgB, role: 'SUPERVISOR', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, name: 'Review press A', code: 'REV-A' },
