@@ -1,6 +1,6 @@
 # Contratos de API — borrador para diseño frontend
 
-**Estado:** PARCIAL · Google OIDC verificado solo en Chrome local; HTTP autenticado para perfil, organizaciones, activos y lectura de incidencias. `POST` de incidencias propuesto e implementado en **nueva PR draft**, no fusionado ni desplegado. Sin OpenAPI publicado. **Revisión:** 2026-11-11.
+**Estado:** PARCIAL · HTTP autenticado de perfil, organizaciones, activos y lectura de incidencias integrado en `main` hasta PR #48. Google OIDC validado solo en piloto local Chrome (según evidencia histórica del Sprint 1), no en despliegue. `POST` de incidencias implementado en PR #49, en integración local y pendiente de fusión remota. Sin OpenAPI publicado. **Revisión:** 2026-12-01.
 
 Este documento permite diseñar fixtures y adaptadores **sin convertir propuestas en API pública comprometida**.
 
@@ -30,17 +30,17 @@ Este documento permite diseñar fixtures y adaptadores **sin convertir propuesta
 | Cerrar incidencia | `POST /incidents/:id/close` | Supervisor |
 | Crear orden | `POST /work-orders` | Supervisor |
 | Asignar/reasignar | `POST /work-orders/:id/assign` | Supervisor |
-| Iniciar orden | `POST /work-orders/:id/start` | Técnico responsable |
-| Completar orden | `POST /work-orders/:id/complete` | Técnico responsable |
+| Iniciar orden | `POST /work-orders/:id/start` | Responsable asignado (técnico o supervisor) |
+| Completar orden | `POST /work-orders/:id/complete` | Responsable asignado (técnico o supervisor) |
 | Cancelar orden | `POST /work-orders/:id/cancel` | Supervisor |
 
-**Estos endpoints GET están implementados en PR draft, no desplegados.**
+**Estos endpoints GET están integrados en main, pero no desplegados.**
 El parámetro `organizationId` selecciona contexto, nunca concede permiso;
 el backend verifica membresía ACTIVE por identidad autenticada y filtra
 PostgreSQL. Sin sesión se responde 401, sin membresía 403 y un activo
 o incidencia de otra organización se oculta con 404.
 
-### Lectura de incidencias (implementada en PR draft, no publicada)
+### Lectura de incidencias (integrada en main, no publicada)
 
 - `GET /organizations/:organizationId/incidents?limit=20&cursor=...`
   devuelve `{ items, nextCursor }`. El límite predeterminado es 20,
@@ -55,7 +55,7 @@ o incidencia de otra organización se oculta con 404.
   ⇒ 403; incidencia extranjera o inexistente ⇒ 404.
 - PostgreSQL usa un índice para `(organization_id, reported_at DESC, id DESC)`
   creado por migración Drizzle `0004`.
-- La escritura se implementa en otra PR draft mediante
+- La escritura se implementa en PR #49 mediante
   `POST /organizations/:organizationId/incidents`; aún sin UI ni despliegue.
   Ver [contrato HTTP de reporte](incident-reporting-http.md).
 
@@ -89,11 +89,12 @@ Ejemplo de reporte candidato:
 
 ### Reintentos del reporte (contrato en PR draft, NO desplegado)
 
-- La ruta propuesta y probada es
+- La ruta implementada en PR #49 es
   `POST /organizations/:organizationId/incidents`, con
   `Idempotency-Key` UUIDv4 obligatorio y body de tres campos. La ruta
-  exige identidad de sesión, tenant ACTIVE y CSRF global.
-- Se propone `201` tanto en creación como en replay idéntico:
+  exige identidad de sesión, membresía ACTIVE y CSRF global.
+  Un activo ajeno al tenant, inexistente o inactivo se rechaza con `404`.
+- Se devuelve `201` tanto en creación como en replay idéntico:
   devuelve el mismo recurso/ID sin insertar filas nuevas.
   Contenido distinto con la misma clave ⇒ `409`; inválido ⇒ `400`.
   La membresía se comprueba otra vez incluso en un replay.
@@ -101,7 +102,7 @@ Ejemplo de reporte candidato:
   `organizationId` en el body: la identidad y el permiso proceden del
   servidor, nunca del cliente.
 - No hay caducidad de claves implementada, ni UI conectada todavía;
-  la propuesta continúa pendiente de revisión antes de fusionar.
+  la PR continúa pendiente de fusión remota.
 - [Contrato HTTP con ejemplos y límites](incident-reporting-http.md) y
   [caso de uso transaccional](incident-reporting-usecase.md).
 

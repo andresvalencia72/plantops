@@ -83,7 +83,7 @@ describe('API read-only workspace', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('invitación vigente')
       expect(screen.queryByText('Atlas Manufacturing')).not.toBeInTheDocument()
       expect(await screen.findByRole('link', { name: 'Continuar con Google' }))
-        .toHaveAttribute('href', '/auth/oidc/google/login?redirectTo=%2F%3Fsource%3Dapi')
+        .toHaveAttribute('href', '/auth/oidc/google/login')
       expect(fetcher).toHaveBeenCalledTimes(2)
     } finally {
       window.history.replaceState({}, '', '/')
@@ -98,7 +98,7 @@ describe('API read-only workspace', () => {
     render(<ApiReadWorkspace client={createApiReadClient(fetcher)} />)
     const link = await screen.findByRole('link', { name: 'Continuar con Google' })
     expect(link).toHaveAttribute('href',
-      '/auth/oidc/google/login?redirectTo=%2F%3Fsource%3Dapi')
+      '/auth/oidc/google/login')
     expect(screen.queryByRole('link', { name: 'Continuar con Microsoft' }))
       .not.toBeInTheDocument()
     expect(fetcher).toHaveBeenCalledTimes(2)
