@@ -1,9 +1,10 @@
 # Piloto OIDC real, limitado a una base local descartable
 
-**Estado:** Google validado de extremo a extremo en Chrome local (11/11/2026);
-Microsoft y producción NO verificados.
-**Fecha:** 2026-11-11. Solo para desarrolladores autorizados; nunca producción.
-El código y las verificaciones PostgreSQL están en PR draft #29–#41.
+**Estado:** el piloto anterior documentó un Google OIDC real completado en
+Chrome local el 11/11/2026. **Pendiente:** repetirlo con la nueva redirección
+fija del servidor. Microsoft, Safari y producción NO verificados.
+**Fecha original:** 2026-11-11 · **Revisión:** 2026-11-23. Solo entorno local;
+nunca producción. La base #29–#45 está integrada en `main`; PR #46 en revisión.
 
 ## UX para cuenta sin invitación — PR draft posterior a #46
 
@@ -238,8 +239,11 @@ node --env-file=.env dist/main.js
    enumerar `google`. Inicia el navegador en
    `http://127.0.0.1:5184/?source=api` y pulsa
    **Continuar con Google**. Google regresará por el proxy Vite y
-   `redirectTo=/?source=api` llevará a la vista React con la cookie
-   de sesión HttpOnly si la invitación es válida.
+   la configuración local devolverá a la vista React `/?source=api`
+   con la cookie de sesión HttpOnly si la invitación es válida. El enlace
+   de login no incluye `redirectTo` y el servidor rechaza redirecciones
+   escogidas por el navegador. La validación Chrome documentada arriba
+   corresponde al corte anterior y debe repetirse con esta configuración.
 `/me/organizations` debe listar solo las membresías activas. Sin cookie,
 `/me` debe responder 401. Con un correo no invitado, el login debe fallar.
 
