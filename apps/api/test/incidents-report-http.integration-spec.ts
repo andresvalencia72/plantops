@@ -62,13 +62,17 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
       { id: ids.orgA, name: 'HTTP reporting tenant A' },
       { id: ids.orgB, name: 'HTTP reporting tenant B' },
     ]);
-    await db.insert(memberships).values([
-      { id: ids.memberA, userId: ids.userA, organizationId: ids.orgA, role: 'MEMBER' },
-      { id: ids.memberB, userId: ids.userB, organizationId: ids.orgB, role: 'TECHNICIAN' },
-    ]);
+    // Do not depend on the database default for authorization fixtures.
+    const createdMemberships = await db.insert(memberships).values([
+      { id: ids.memberA, userId: ids.userA, organizationId: ids.orgA,
+        role: 'MEMBER', status: 'ACTIVE' },
+      { id: ids.memberB, userId: ids.userB, organizationId: ids.orgB,
+        role: 'TECHNICIAN', status: 'ACTIVE' },
+    ]).returning({ status: memberships.status });
+    expect(createdMemberships).toEqual([{ status: 'ACTIVE' }, { status: 'ACTIVE' }]);
     await db.insert(assets).values([
-      { id: ids.assetA, organizationId: ids.orgA, code: 'A-1', name: 'Pump A' },
-      { id: ids.assetB, organizationId: ids.orgB, code: 'B-1', name: 'Pump B' },
+      { id: ids.assetA, organizationId: ids.orgA, code: 'A-1', name: 'Pump A', active: true },
+      { id: ids.assetB, organizationId: ids.orgB, code: 'B-1', name: 'Pump B', active: true },
       { id: ids.assetInactive, organizationId: ids.orgA, code: 'A-OLD',
         name: 'Inactive pump', active: false },
     ]);
@@ -117,6 +121,13 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
     await post('/organizations/bad/incidents')
       .set('Cookie', cookie).set('Idempotency-Key', randomUUID())
       .send(data).expect(400);
+
+    // Separate session/tenant failures from the authenticated write path.
+    const session = await request(app.getHttpServer())
+      .get('/auth/session').set('Cookie', cookie).expect(200);
+    expect(session.body).toEqual({ userId: ids.userA });
+    await request(app.getHttpServer()).get(routeA).set('Cookie', cookie).expect(200);
+    await request(app.getHttpServer()).get(routeB).set('Cookie', cookie).expect(403);
   });
 
   it('denies cross-site POST without writing anything', async () => {
@@ -133,8 +144,16 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
   });
 
   it('rejects a missing/bad idempotency key and malformed or injected body', async () => {
-    await post(routeA)
-      .set('Cookie', cookie).send(data).expect(400);
+    const missingKey = await post(routeA).set('Cookie', cookie).send(data);
+    // Report only a bounded classification of an unexpected 403, not response
+    // bodies, cookies or headers. CI can distinguish the rejection boundary.
+    const message = typeof missingKey.body?.message === 'string'
+      ? missingKey.body.message : '';
+    const rejection = /csrf|origin/i.test(message) ? 'origin/CSRF'
+      : /organization|membership|tenant/i.test(message) ? 'tenant/membership'
+        : /permission|role/i.test(message) ? 'permission/role' : 'unclassified';
+    expect(missingKey.status, 'Missing key after session/tenant checks: ' + rejection)
+      .toBe(400);
     await report('not-a-uuid').expect(400);
     await report(randomUUID(), { ...data, userId: ids.userB }).expect(400);
     await report(randomUUID(), { ...data, organizationId: ids.orgB }).expect(400);
