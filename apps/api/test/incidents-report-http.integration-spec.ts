@@ -32,6 +32,9 @@ const ids = {
   memberA: randomUUID(), memberB: randomUUID(),
   assetA: randomUUID(), assetB: randomUUID(), assetInactive: randomUUID(),
 };
+const clientOrigin = 'http://127.0.0.1:5173';
+const clientHost = new URL(clientOrigin).host;
+const originalTrustedOrigins = process.env.SESSION_TRUSTED_ORIGINS;
 const routeA = `/organizations/${ids.orgA}/incidents`;
 const routeB = `/organizations/${ids.orgB}/incidents`;
 const data = {
@@ -47,6 +50,7 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
 
   beforeAll(async () => {
     process.env.DATABASE_URL = url;
+    process.env.SESSION_TRUSTED_ORIGINS = clientOrigin;
     await migrate(db, {
       migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)),
     });
@@ -77,27 +81,40 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
   });
 
   afterAll(async () => {
-    await sessionService?.revokeAll(ids.userA);
-    await app?.close();
-    await pool.end();
-    delete process.env.DATABASE_URL;
+    try {
+      await sessionService?.revokeAll(ids.userA);
+      await app?.close();
+      await pool.end();
+    } finally {
+      delete process.env.DATABASE_URL;
+      if (originalTrustedOrigins === undefined) delete process.env.SESSION_TRUSTED_ORIGINS;
+      else process.env.SESSION_TRUSTED_ORIGINS = originalTrustedOrigins;
+    }
   });
 
+  // Supertest has no browser Origin; model the exact same-origin frontend request.
+  const post = (route: string) => request(app.getHttpServer())
+    .post(route)
+    .set('Host', clientHost)
+    .set('Origin', clientOrigin)
+    .set('Sec-Fetch-Site', 'same-origin');
+
   const report = (key: string, payload: object = data) =>
-    request(app.getHttpServer())
-      .post(routeA)
+    post(routeA)
       .set('Cookie', cookie)
-      .set('Sec-Fetch-Site', 'same-origin')
       .set('Idempotency-Key', key)
       .send(payload);
 
   it('rejects an unauthenticated reporter, and a foreign organization', async () => {
-    await request(app.getHttpServer()).post(routeA)
+    await post(routeA)
       .set('Idempotency-Key', randomUUID()).send(data).expect(401);
-    await request(app.getHttpServer()).post(routeB)
-      .set('Cookie', cookie).set('Sec-Fetch-Site', 'same-origin')
+    await post(routeA)
+      .set('Cookie', cookie.replace(/=[^;]*/, '=invalid'))
+      .set('Idempotency-Key', randomUUID()).send(data).expect(401);
+    await post(routeB)
+      .set('Cookie', cookie)
       .set('Idempotency-Key', randomUUID()).send(data).expect(403);
-    await request(app.getHttpServer()).post('/organizations/bad/incidents')
+    await post('/organizations/bad/incidents')
       .set('Cookie', cookie).set('Idempotency-Key', randomUUID())
       .send(data).expect(400);
   });
@@ -105,7 +122,7 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
   it('denies cross-site POST without writing anything', async () => {
     const title = 'Malicious cross-origin write';
     const payload = { ...data, title };
-    await request(app.getHttpServer()).post(routeA)
+    await post(routeA)
       .set('Cookie', cookie)
       .set('Sec-Fetch-Site', 'cross-site')
       .set('Origin', 'https://attacker.invalid')
@@ -116,7 +133,7 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
   });
 
   it('rejects a missing/bad idempotency key and malformed or injected body', async () => {
-    await request(app.getHttpServer()).post(routeA)
+    await post(routeA)
       .set('Cookie', cookie).send(data).expect(400);
     await report('not-a-uuid').expect(400);
     await report(randomUUID(), { ...data, userId: ids.userB }).expect(400);
@@ -169,11 +186,11 @@ describe('authenticated HTTP incident reporting and idempotency', () => {
     const otherCookie = (await sessionService.create(ids.userB)).cookie;
     const key = randomUUID();
     try {
-      await request(app.getHttpServer()).post(routeA)
+      await post(routeA)
         .set('Cookie', otherCookie).set('Idempotency-Key', key)
         .send({ ...data, assetId: ids.assetA }).expect(403);
-      const own = await request(app.getHttpServer()).post(routeB)
-        .set('Cookie', otherCookie).set('Sec-Fetch-Site', 'same-origin')
+      const own = await post(routeB)
+        .set('Cookie', otherCookie)
         .set('Idempotency-Key', key)
         .send({ ...data, assetId: ids.assetB }).expect(201);
       expect(own.body).toMatchObject({
