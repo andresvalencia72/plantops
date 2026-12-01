@@ -58,9 +58,10 @@ try {
     { id: ids.orgA, name: 'Synthetic Plant A' },
     { id: ids.orgB, name: 'Synthetic Plant B' },
   ]);
+  // Explicitly activate only these synthetic memberships; the schema defaults to SUSPENDED.
   await db.insert(memberships).values([
-    { id: ids.memberA, userId: ids.userA, organizationId: ids.orgA, role: 'MEMBER' },
-    { id: ids.memberB, userId: ids.userB, organizationId: ids.orgB, role: 'TECHNICIAN' },
+    { id: ids.memberA, userId: ids.userA, organizationId: ids.orgA, role: 'MEMBER', status: 'ACTIVE' },
+    { id: ids.memberB, userId: ids.userB, organizationId: ids.orgB, role: 'TECHNICIAN', status: 'ACTIVE' },
   ]);
   await db.insert(assets).values([
     { id: ids.assetA, organizationId: ids.orgA, code: 'LAB-A', name: 'Pump A' },
