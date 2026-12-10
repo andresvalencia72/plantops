@@ -84,11 +84,11 @@ describe('UC-06 — real PostgreSQL execution, current technician only', () => {
       { id: ids.orgA, name: 'UC06 A' }, { id: ids.orgB, name: 'UC06 B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.ms, organizationId: ids.orgA, userId: ids.sup, role: 'SUPERVISOR' },
-      { id: ids.mt, organizationId: ids.orgA, userId: ids.techA, role: 'TECHNICIAN' },
-      { id: ids.mt2, organizationId: ids.orgA, userId: ids.tech2, role: 'TECHNICIAN' },
-      { id: ids.ma, organizationId: ids.orgA, userId: ids.member, role: 'MEMBER' },
-      { id: ids.mb, organizationId: ids.orgB, userId: ids.techB, role: 'TECHNICIAN' },
+      { id: ids.ms, organizationId: ids.orgA, userId: ids.sup, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.mt, organizationId: ids.orgA, userId: ids.techA, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.mt2, organizationId: ids.orgA, userId: ids.tech2, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.ma, organizationId: ids.orgA, userId: ids.member, role: 'MEMBER', status: 'ACTIVE' },
+      { id: ids.mb, organizationId: ids.orgB, userId: ids.techB, role: 'TECHNICIAN', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'UC06A', name: 'A' },

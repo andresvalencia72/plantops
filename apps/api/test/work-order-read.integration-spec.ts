@@ -50,8 +50,8 @@ describe('UC-04 protected work-order reads', () => {
       { id: ids.orgA, name: 'Order tenant A' }, { id: ids.orgB, name: 'Order tenant B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.memberA, userId: ids.userA, organizationId: ids.orgA, role: 'MEMBER' },
-      { id: ids.memberB, userId: ids.userB, organizationId: ids.orgB, role: 'TECHNICIAN' },
+      { id: ids.memberA, userId: ids.userA, organizationId: ids.orgA, role: 'MEMBER', status: 'ACTIVE' },
+      { id: ids.memberB, userId: ids.userB, organizationId: ids.orgB, role: 'TECHNICIAN', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'ORD-A', name: 'Pump A' },

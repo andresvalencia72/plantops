@@ -71,11 +71,11 @@ describe('UC-04 corrective order: persistent invariants', () => {
       { id: ids.orgA, name: 'UC04 A' }, { id: ids.orgB, name: 'UC04 B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.msA, organizationId: ids.orgA, userId: ids.supA, role: 'SUPERVISOR' },
-      { id: ids.ms2A, organizationId: ids.orgA, userId: ids.sup2A, role: 'SUPERVISOR' },
-      { id: ids.mmA, organizationId: ids.orgA, userId: ids.memberA, role: 'MEMBER' },
-      { id: ids.mtA, organizationId: ids.orgA, userId: ids.techA, role: 'TECHNICIAN' },
-      { id: ids.msB, organizationId: ids.orgB, userId: ids.supB, role: 'SUPERVISOR' },
+      { id: ids.msA, organizationId: ids.orgA, userId: ids.supA, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.ms2A, organizationId: ids.orgA, userId: ids.sup2A, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.mmA, organizationId: ids.orgA, userId: ids.memberA, role: 'MEMBER', status: 'ACTIVE' },
+      { id: ids.mtA, organizationId: ids.orgA, userId: ids.techA, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.msB, organizationId: ids.orgB, userId: ids.supB, role: 'SUPERVISOR', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'UC04-A', name: 'Pump A' },

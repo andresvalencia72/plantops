@@ -71,11 +71,11 @@ describe('UC07 cancellation HTTP security and retries', () => {
     ]);
     await db.insert(memberships).values([
       { id: ids.ms, organizationId: ids.orgA,
-        userId: ids.supervisor, role: 'SUPERVISOR' },
+        userId: ids.supervisor, role: 'SUPERVISOR', status: 'ACTIVE' },
       { id: ids.mm, organizationId: ids.orgA,
-        userId: ids.member, role: 'MEMBER' },
+        userId: ids.member, role: 'MEMBER', status: 'ACTIVE' },
       { id: ids.mt, organizationId: ids.orgA,
-        userId: ids.technician, role: 'TECHNICIAN' },
+        userId: ids.technician, role: 'TECHNICIAN', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values({
       id: ids.asset, organizationId: ids.orgA, code: 'UC07-HTTP', name: 'Pump',

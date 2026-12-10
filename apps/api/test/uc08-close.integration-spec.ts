@@ -94,11 +94,11 @@ describe('UC-08 — close incident atomically against creating new orders', () =
       { id: ids.foreignOrg, name: 'UC08 B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.ms, organizationId: ids.org, userId: ids.sup, role: 'SUPERVISOR' },
-      { id: ids.mt, organizationId: ids.org, userId: ids.tech, role: 'TECHNICIAN' },
-      { id: ids.mm, organizationId: ids.org, userId: ids.member, role: 'MEMBER' },
+      { id: ids.ms, organizationId: ids.org, userId: ids.sup, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.mt, organizationId: ids.org, userId: ids.tech, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.mm, organizationId: ids.org, userId: ids.member, role: 'MEMBER', status: 'ACTIVE' },
       { id: ids.mf, organizationId: ids.foreignOrg,
-        userId: ids.foreign, role: 'SUPERVISOR' },
+        userId: ids.foreign, role: 'SUPERVISOR', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.asset, organizationId: ids.org, code: 'UC08-A', name: 'A' },

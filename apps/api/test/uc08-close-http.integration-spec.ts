@@ -68,11 +68,11 @@ describe('UC08 closure HTTP session, guards, audit and CSRF', () => {
     ]);
     await db.insert(memberships).values([
       { id: ids.ms, organizationId: ids.orgA,
-        userId: ids.sup, role: 'SUPERVISOR' },
+        userId: ids.sup, role: 'SUPERVISOR', status: 'ACTIVE' },
       { id: ids.mm, organizationId: ids.orgA,
-        userId: ids.member, role: 'MEMBER' },
+        userId: ids.member, role: 'MEMBER', status: 'ACTIVE' },
       { id: ids.mt, organizationId: ids.orgA,
-        userId: ids.tech, role: 'TECHNICIAN' },
+        userId: ids.tech, role: 'TECHNICIAN', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values({ id: ids.assetA,
       organizationId: ids.orgA, code: 'UC08A', name: 'Test pump' });

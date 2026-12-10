@@ -83,17 +83,17 @@ describe('UC-05 — transactional technician assignment in real PostgreSQL', () 
     ]);
     await db.insert(memberships).values([
       { id: ids.memSupA, organizationId: ids.orgA,
-        userId: ids.userSupA, role: 'SUPERVISOR' },
+        userId: ids.userSupA, role: 'SUPERVISOR', status: 'ACTIVE' },
       { id: ids.memSup2, organizationId: ids.orgA,
-        userId: ids.userSup2, role: 'SUPERVISOR' },
+        userId: ids.userSup2, role: 'SUPERVISOR', status: 'ACTIVE' },
       { id: ids.memMemberA, organizationId: ids.orgA,
-        userId: ids.userMemA, role: 'MEMBER' },
+        userId: ids.userMemA, role: 'MEMBER', status: 'ACTIVE' },
       { id: ids.memTechA, organizationId: ids.orgA,
-        userId: ids.userTechA, role: 'TECHNICIAN' },
+        userId: ids.userTechA, role: 'TECHNICIAN', status: 'ACTIVE' },
       { id: ids.memTech2, organizationId: ids.orgA,
-        userId: ids.userTech2, role: 'TECHNICIAN' },
+        userId: ids.userTech2, role: 'TECHNICIAN', status: 'ACTIVE' },
       { id: ids.memTechB, organizationId: ids.orgB,
-        userId: ids.userTechB, role: 'TECHNICIAN' },
+        userId: ids.userTechB, role: 'TECHNICIAN', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'UC05-A', name: 'Main pump' },

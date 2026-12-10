@@ -88,13 +88,13 @@ describe('UC-07 cancellation with real PostgreSQL', () => {
     ]);
     await db.insert(memberships).values([
       { id: ids.msA, organizationId: ids.orgA,
-        userId: ids.supA, role: 'SUPERVISOR' },
+        userId: ids.supA, role: 'SUPERVISOR', status: 'ACTIVE' },
       { id: ids.mtA, organizationId: ids.orgA,
-        userId: ids.techA, role: 'TECHNICIAN' },
+        userId: ids.techA, role: 'TECHNICIAN', status: 'ACTIVE' },
       { id: ids.mmA, organizationId: ids.orgA,
-        userId: ids.memberA, role: 'MEMBER' },
+        userId: ids.memberA, role: 'MEMBER', status: 'ACTIVE' },
       { id: ids.msB, organizationId: ids.orgB,
-        userId: ids.supB, role: 'SUPERVISOR' },
+        userId: ids.supB, role: 'SUPERVISOR', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'UC07A', name: 'Pump' },

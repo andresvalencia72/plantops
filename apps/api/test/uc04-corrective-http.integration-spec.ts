@@ -89,11 +89,11 @@ describe('HTTP UC-04 — authenticated corrective order from reviewed incident',
       { id: ids.orgB, name: 'HTTP orders tenant B' },
     ]);
     await db.insert(memberships).values([
-      { id: ids.msA, userId: ids.supA, organizationId: ids.orgA, role: 'SUPERVISOR' },
-      { id: ids.mmA, userId: ids.memberA, organizationId: ids.orgA, role: 'MEMBER' },
-      { id: ids.mtB, userId: ids.techB, organizationId: ids.orgB, role: 'TECHNICIAN' },
-      { id: ids.mtA, userId: ids.techA, organizationId: ids.orgA, role: 'TECHNICIAN' },
-      { id: ids.mt2A, userId: ids.tech2A, organizationId: ids.orgA, role: 'TECHNICIAN' },
+      { id: ids.msA, userId: ids.supA, organizationId: ids.orgA, role: 'SUPERVISOR', status: 'ACTIVE' },
+      { id: ids.mmA, userId: ids.memberA, organizationId: ids.orgA, role: 'MEMBER', status: 'ACTIVE' },
+      { id: ids.mtB, userId: ids.techB, organizationId: ids.orgB, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.mtA, userId: ids.techA, organizationId: ids.orgA, role: 'TECHNICIAN', status: 'ACTIVE' },
+      { id: ids.mt2A, userId: ids.tech2A, organizationId: ids.orgA, role: 'TECHNICIAN', status: 'ACTIVE' },
     ]);
     await db.insert(assets).values([
       { id: ids.assetA, organizationId: ids.orgA, code: 'HTTP-UC04-A', name: 'Pump A' },
