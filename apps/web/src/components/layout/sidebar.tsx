@@ -15,11 +15,8 @@ type SidebarProps = {
 const available = [
   { id: 'overview' as const, label: 'Vista general', icon: Gauge },
   { id: 'incidents' as const, label: 'Incidencias', icon: ClipboardList },
-]
-
-const upcoming = [
-  { label: 'Activos', icon: Boxes },
-  { label: 'Órdenes de trabajo', icon: Wrench },
+  { id: 'orders' as const, label: 'Órdenes de trabajo', icon: Wrench },
+  { id: 'assets' as const, label: 'Activos', icon: Boxes },
 ]
 
 function NavigationContent({
@@ -61,14 +58,6 @@ function NavigationContent({
               </button>
             ))}
           </div>
-        </section>
-        <section aria-label="Próximamente">
-          <p className="px-3 pb-2 text-xs font-medium text-sidebar-foreground/65">Próximamente</p>
-          {upcoming.map(({ label, icon: Icon }) => (
-            <div key={label} className="flex h-10 items-center gap-3 border-l-2 border-transparent px-3 text-sm text-sidebar-foreground/45">
-              <Icon size={16} strokeWidth={1.5} aria-hidden="true" />{label}
-            </div>
-          ))}
         </section>
       </nav>
       <div className="border-t border-sidebar-border p-3">

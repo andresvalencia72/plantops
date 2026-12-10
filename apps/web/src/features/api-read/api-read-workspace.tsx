@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { ApiRequestError, apiReadClient } from './api-client'
 import type { ApiReadClient, ApiProfile, ApiOrganization, ApiLoginProvider } from './api-client'
 import { ApiIncidentsPanel } from './api-incidents-panel'
+import { ApiOrganizationOrdersPanel } from './api-organization-orders-panel'
+import { ApiAssetsPanel } from './api-assets-panel'
 
 type Connection =
   | { status: 'loading' }
@@ -13,14 +15,19 @@ type Connection =
   | { status: 'error'; message: string }
   | { status: 'ready'; profile: ApiProfile; organizations: ApiOrganization[] }
 
-export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadClient }) {
+export function ApiReadWorkspace({ client = apiReadClient, standalone = false }: {
+  client?: ApiReadClient; standalone?: boolean
+}) {
   // Explicit local opt-in only: never expose writes in production or the pilot preview.
-  const isolatedWrites = import.meta.env.DEV &&
+  const isolatedWrites = import.meta.env.DEV && !standalone &&
     import.meta.env.VITE_PLANTOPS_ENABLE_REPORTS === 'isolated-test'
   const { theme, setTheme } = useTheme()
   const [attempt, setAttempt] = useState(0)
   const [connection, setConnection] = useState<Connection>({ status: 'loading' })
   const [organizationId, setOrganizationId] = useState('')
+  const [tab, setTab] = useState<'incidents' | 'orders' | 'assets'>('incidents')
+  const [linkedIncident, setLinkedIncident] = useState<string | null>(null)
+  const [linkedOrder, setLinkedOrder] = useState<{ id: string; incidentId: string } | null>(null)
   const [signingOut, setSigningOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
 
@@ -32,6 +39,9 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
         const organizations = await client.organizations(controller.signal)
         if (controller.signal.aborted) return
         setOrganizationId(organizations[0]?.id ?? '')
+        setTab('incidents')
+        setLinkedIncident(null)
+        setLinkedOrder(null)
         setConnection({ status: 'ready', profile, organizations })
       } catch (error) {
         if (controller.signal.aborted) return
@@ -60,6 +70,9 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
   function retryConnection() {
     setConnection({ status: 'loading' })
     setOrganizationId('')
+    setTab('incidents')
+    setLinkedIncident(null)
+    setLinkedOrder(null)
     setAttempt((n) => n + 1)
   }
 
@@ -76,6 +89,9 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
       await client.logout()
       setConnection({ status: 'loading' })
       setOrganizationId('')
+      setTab('incidents')
+      setLinkedIncident(null)
+      setLinkedOrder(null)
       setAttempt((n) => n + 1)
     } catch {
       // If the request failed, leave the authenticated view intact.
@@ -102,12 +118,12 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
             </span>
             <span className="text-[15px] font-semibold tracking-tight">plantops<span className="text-primary">.</span></span>
             <span className="hidden h-5 w-px bg-border sm:inline" aria-hidden="true" />
-            <Badge variant="outline" className="text-xs">{isolatedWrites ? 'API local · Laboratorio aislado' : 'API local · Solo lectura'}</Badge>
+            <Badge variant="outline" className="text-xs">{isolatedWrites ? 'API local · Laboratorio aislado' : standalone ? 'Entorno autenticado · Solo lectura' : 'API local · Solo lectura'}</Badge>
           </div>
           <div className="flex items-center gap-2">
-            <a href="/" className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
+            {!standalone && <a href="/" className="flex items-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground">
               <ArrowLeft size={14} aria-hidden="true" /> Volver a la demo
-            </a>
+            </a>}
             <Button variant="outline" size="icon" aria-label={theme === 'dark'
               ? 'Activar modo claro' : 'Activar modo oscuro'}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
@@ -167,7 +183,7 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
               <Button variant="outline" onClick={retryConnection}>
                 <RefreshCw size={15} aria-hidden="true"/> Comprobar de nuevo
               </Button>
-              <Button variant="secondary" asChild><a href="/">Usar la demo</a></Button>
+              {!standalone && <Button variant="secondary" asChild><a href="/">Usar la demo</a></Button>}
             </div>
           </section>
         )}
@@ -192,7 +208,12 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
                     Organización autorizada
                   </label>
                   <select id="api-organization" className="h-10 min-w-[220px] rounded-md border border-border bg-card px-3 text-sm"
-                    value={organizationId} onChange={(event) => setOrganizationId(event.target.value)}>
+                    value={organizationId} onChange={(event) => {
+                      setOrganizationId(event.target.value)
+                      setTab('incidents')
+                      setLinkedIncident(null)
+                      setLinkedOrder(null)
+                    }}>
                     {connection.organizations.map((org) => (
                       <option key={org.id} value={org.id}>{org.name}</option>
                     ))}
@@ -207,12 +228,48 @@ export function ApiReadWorkspace({ client = apiReadClient }: { client?: ApiReadC
             {logoutError && (
               <p role="alert" className="text-sm text-destructive">{logoutError}</p>
             )}
-            {organization
-              ? <ApiIncidentsPanel key={organization.id} organization={organization}
-                  client={client} userId={connection.profile.id} allowWrites={isolatedWrites} />
-              : <p className="border border-border bg-card p-8 text-sm text-muted-foreground">
-                  No tienes ninguna organización activa. El servidor no ha autorizado datos.
-                </p>}
+            {organization ? <>
+              <nav aria-label="Secciones del centro de operaciones"
+                className="flex flex-wrap gap-2 border-b border-border pb-4">
+                <Button size="sm" variant={tab === 'incidents' ? 'secondary' : 'ghost'}
+                  aria-current={tab === 'incidents' ? 'page' : undefined}
+                  onClick={() => { setTab('incidents'); setLinkedIncident(null); setLinkedOrder(null) }}>
+                  Incidencias
+                </Button>
+                <Button size="sm" variant={tab === 'orders' ? 'secondary' : 'ghost'}
+                  aria-current={tab === 'orders' ? 'page' : undefined}
+                  onClick={() => { setTab('orders'); setLinkedIncident(null); setLinkedOrder(null) }}>
+                  Órdenes de trabajo
+                </Button>
+                <Button size="sm" variant={tab === 'assets' ? 'secondary' : 'ghost'}
+                  aria-current={tab === 'assets' ? 'page' : undefined}
+                  onClick={() => { setTab('assets'); setLinkedIncident(null); setLinkedOrder(null) }}>
+                  Activos
+                </Button>
+              </nav>
+              {tab === 'incidents'
+                ? <ApiIncidentsPanel key={organization.id + ':incidents:' + (linkedIncident ?? '')}
+                    organization={organization} client={client} userId={connection.profile.id}
+                    allowWrites={isolatedWrites} initialIncidentId={linkedIncident}/>
+                : tab === 'orders' ? <ApiOrganizationOrdersPanel
+                    key={organization.id + ':orders:' + (linkedOrder?.id ?? '')}
+                    organization={organization} client={client} userId={connection.profile.id}
+                    allowWrites={isolatedWrites} initialOrder={linkedOrder}
+                    onOpenIncident={(incidentId) => {
+                      setLinkedIncident(incidentId); setLinkedOrder(null); setTab('incidents')
+                    }}/>
+                  : <ApiAssetsPanel key={organization.id + ':assets'}
+                      organization={organization} client={client}
+                      onOpenIncident={(incidentId) => {
+                        setLinkedIncident(incidentId); setLinkedOrder(null); setTab('incidents')
+                      }}
+                      onOpenOrder={(order) => {
+                        setLinkedOrder(order); setLinkedIncident(null); setTab('orders')
+                      }}/>
+              }
+            </> : <p className="border border-border bg-card p-8 text-sm text-muted-foreground">
+              No tienes ninguna organización activa. El servidor no ha autorizado datos.
+            </p>}
           </>
         )}
       </main>
