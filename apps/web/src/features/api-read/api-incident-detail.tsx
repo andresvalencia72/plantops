@@ -6,6 +6,8 @@ import { StatusBadge } from '@/features/incidents/incident-badges'
 import { ApiRequestError } from './api-client'
 import type { ApiIncidentDetail, ApiReadClient, ApiAsset } from './api-client'
 import { clearReviewRetryKey, reviewRetryKey } from './review-retry-journal'
+import { ApiWorkOrdersSection } from './api-work-orders-section'
+import { ApiClosurePanel } from './api-closure-panel'
 
 interface Props {
   client: ApiReadClient
@@ -15,6 +17,8 @@ interface Props {
   onClose: () => void
   userId?: string
   canReview?: boolean
+  canExecute?: boolean
+  membershipId?: string
   onReviewed?: () => void
 }
 
@@ -23,7 +27,7 @@ type State = { status: 'loading' } | { status: 'loaded'; value: ApiIncidentDetai
 
 export function ApiIncidentDetailSheet({
   client, organizationId, incidentId, assets, onClose,
-  userId, canReview = false, onReviewed,
+  userId, canReview = false, canExecute = false, membershipId, onReviewed,
 }: Props) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [revision, setRevision] = useState(0)
@@ -151,6 +155,11 @@ export function ApiIncidentDetailSheet({
                 <h3 className="text-xs font-medium text-muted-foreground">Descripción</h3>
                 <p className="text-sm leading-6">{detail.description}</p>
               </section>
+              {incidentId && <ApiClosurePanel key={incidentId + ':' + detail.status}
+                client={client}
+                organizationId={organizationId} incidentId={incidentId}
+                userId={userId} canClose={canReview}
+                onClosed={() => { refreshDetail(); onReviewed?.() }} />}
               <section className="space-y-3 border-t border-border pt-6">
                 <h3 className="text-xs font-medium text-muted-foreground">Activo</h3>
                 <p className="flex items-center gap-2 text-sm">
@@ -158,6 +167,13 @@ export function ApiIncidentDetailSheet({
                   {asset ? `${asset.code} · ${asset.name}` : 'Activo no disponible'}
                 </p>
               </section>
+              {incidentId && <ApiWorkOrdersSection key={organizationId + ':' + incidentId}
+                client={client} organizationId={organizationId} incidentId={incidentId}
+                userId={userId} canCancel={canReview} canExecute={canExecute}
+                membershipId={membershipId}
+                canCreate={Boolean(canReview && userId && asset?.active &&
+                  (detail.status === 'UNDER_REVIEW' || detail.status === 'IN_PROGRESS'))}
+                onCreated={() => { refreshDetail(); onReviewed?.() }} />}
               <section className="space-y-3 border-t border-border pt-6">
                 <h3 className="text-xs font-medium text-muted-foreground">Fecha de reporte</h3>
                 <p className="flex items-center gap-2 text-xs">

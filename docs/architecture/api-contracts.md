@@ -28,7 +28,9 @@ Este documento permite diseñar fixtures y adaptadores **sin convertir propuesta
 | Ver incidencia | `GET /organizations/:organizationId/incidents/:incidentId` (implementado) | Miembro ACTIVE |
 | Iniciar revisión | `POST /organizations/:organizationId/incidents/:incidentId/review` (PR draft) | Supervisor ACTIVE |
 | Cerrar incidencia | `POST /incidents/:id/close` | Supervisor |
-| Crear orden | `POST /work-orders` | Supervisor |
+| Crear orden correctiva | `POST /organizations/:organizationId/incidents/:incidentId/work-orders` (PR draft UC-04) | Supervisor ACTIVE |
+| Listar órdenes de incidencia | `GET /organizations/:organizationId/incidents/:incidentId/work-orders` (PR draft UC-04 lectura) | Miembro ACTIVE |
+| Consultar detalle de orden | `GET /organizations/:organizationId/incidents/:incidentId/work-orders/:orderId` (PR draft UC-04 lectura) | Miembro ACTIVE |
 | Asignar/reasignar | `POST /work-orders/:id/assign` | Supervisor |
 | Iniciar orden | `POST /work-orders/:id/start` | Responsable asignado (técnico o supervisor) |
 | Completar orden | `POST /work-orders/:id/complete` | Responsable asignado (técnico o supervisor) |
@@ -72,6 +74,34 @@ o incidencia de otra organización se oculta con 404.
   incompatible o clave reutilizada para otra incidencia; `415` formato.
 - Solo `REPORTED → UNDER_REVIEW`. Nunca se dispara desde el frontend
   de piloto. [Contrato y evidencia](incident-review-contract.md).
+
+### Crear orden correctiva (UC-04, implementado en rama draft)
+
+- Se crea en estado `PENDING` únicamente sobre una incidencia `UNDER_REVIEW`
+  o `IN_PROGRESS` de la organización autenticada, con `title`, `description`
+  y `Idempotency-Key UUIDv4`. No se recibe activo ni actor desde el navegador.
+- Primera orden: incidente pasa a `IN_PROGRESS` y la transición se audita
+  en la misma transacción; siguientes órdenes: mismo estado, evento propio.
+- Un replay idéntico devuelve 201 y la misma orden; cambios con igual clave
+  devuelven 409. No existe UI conectada ni despliegue al piloto.
+- [Contrato UC-04, SQL y pruebas](work-orders-corrective-contract.md).
+
+### Lectura protegida de órdenes (UC-04, rama draft posterior)
+
+- `GET /organizations/:organizationId/incidents/:incidentId/work-orders?limit=20&cursor=...`
+  devuelve `{ items, nextCursor }`, hasta 50 por página, orden
+  `createdAt DESC, id DESC`, sin autor, SHA-256 ni claves internas.
+- `GET /organizations/:organizationId/incidents/:incidentId/work-orders/:orderId`
+  devuelve detalle, incluida `description`. Solo lectura con sesión y membresía
+  `ACTIVE`; organización y relación con la incidencia verificadas en servidor.
+- Una incidencia de otro tenant/no encontrada es `404`; sin membresía es
+  `403`, sin sesión `401`, parámetros/cursor inválidos `400`.
+- El cursor usa microsegundos PostgreSQL para evitar omisiones entre registros
+  creados casi simultáneamente. No concede permisos ni expone otras empresas.
+- El frontend muestra órdenes en el inspector de la incidencia de la API,
+  **sin permitir crear o modificar órdenes**. Solo laboratorio hasta validar
+  despliegue, migraciones y accesibilidad.
+- [Informe de integración y límites](../quality/uc04-protected-read.md).
 
 **Alternativa:** transiciones mediante `PATCH` con comandos tipados. Evaluarla en ADR si simplifica auditabilidad, idempotencia y coherencia.
 
@@ -165,3 +195,58 @@ Respuesta de lista recomendada: `{ items, pageInfo: { cursor, hasNextPage } }`; 
 ## Plan de evolución
 
 Primero: fixtures tipadas de UC-02. Segundo: definir contrato estable en los adaptadores frontend. Tercero: documentar OpenAPI y validar en backend. Cuarto: pruebas de contrato al conectar.
+
+### UC-05 — Asignación de técnico (PR draft apilada)
+
+- `GET /organizations/:organizationId/technicians`: solo supervisor
+  ACTIVE; devuelve `{membershipId, displayName}[]` de técnicos ACTIVE en
+  ese tenant, máximo 200.
+- `POST /organizations/:organizationId/incidents/:incidentId/work-orders/:orderId/assignments`:
+  supervisor ACTIVE, JSON exacto `{technicianMembershipId, expectedVersion,
+  reason?}` y cabecera `Idempotency-Key: UUIDv4`; 201 con evento inmutable.
+  Primera asignación versión 1, reasignación incrementa versión;
+  409 para estado/version/clave contradictorios y 403/404 para permisos/tenant.
+- `GET /organizations/:organizationId/incidents/:incidentId/work-orders/:orderId/assignments`:
+  historia ordenada de eventos visible a miembros ACTIVE de ese tenant,
+  incluye actores, nombres actuales y cambios previos, sin claves/hash.
+- GET de órdenes: `responsibleMembershipId` (nullable) y
+  `assignmentVersion` entero; estado `ASSIGNED` solo con responsable.
+- [Decisiones, invariantes y pruebas](work-order-assignment-contract.md).
+
+### UC-06 — Ejecución y finalización de órdenes (PR draft)
+
+- `POST /organizations/:org/incidents/:incidentId/work-orders/:orderId/execution/start`:
+  técnico ACTIVE responsable vigente, cabecera UUIDv4 `Idempotency-Key`,
+  cuerpo JSON `{}`, resultado 201 con evento STARTED.
+- `POST /organizations/:org/incidents/:incidentId/work-orders/:orderId/execution/complete`:
+  mismo permiso, cuerpo `{result: string}`, mínimo 10 y máximo 4000,
+  resultado 201 evento COMPLETED y estado terminal.
+- `GET /organizations/:org/incidents/:incidentId/work-orders/:orderId/execution`:
+  historia read-only 0–2 eventos para miembros ACTIVE, sin claves/hash.
+- `/me/organizations` devuelve `membershipId` de cada membresía ACTIVE
+  para ocultar acciones no pertinentes en cliente; backend siempre revalida.
+- [Contrato detallado, concurrencia y reintentos](work-order-execution-contract.md).
+
+### UC-07 — Cancelación de órdenes correctivas (PR draft)
+
+- `POST /organizations/:org/incidents/:incidentId/work-orders/:orderId/cancellation`:
+  supervisor ACTIVE, JSON exacto `{reason}`, 10–1000 caracteres,
+  cabecera UUIDv4 `Idempotency-Key`; devuelve 201 con evento inmutable.
+- `GET /organizations/:org/incidents/:incidentId/work-orders/:orderId/cancellation`:
+  miembro ACTIVE tenant, `null` o detalle de cancelación sin hashes/claves.
+- Protegido con `FOR UPDATE` de la misma OT que UC-05/06 y
+  transacción de estado + evidencia. 409 para estados terminales o
+  reintentos incompatibles.
+- [Contrato completo y pruebas](work-order-cancellation-contract.md).
+
+### UC-08 — Cierre de incidencia (PR draft)
+
+- `POST /organizations/:org/incidents/:incidentId/closure`: supervisor
+  ACTIVE, CSRF+Idempotency-Key UUIDv4, body `{reason}` si no hay OT desde
+  `UNDER_REVIEW`, o `{reason,conclusion}` cuando **todas** las OT estén
+  COMPLETED o CANCELLED desde IN_PROGRESS. Confirmación atómica de CLOSED
+  y evento de auditoría, 201; cualquier OT abierta bloquea con 409.
+- `GET /organizations/:org/incidents/:incidentId/closure`: miembro ACTIVE,
+  lectura de estado, conteos y evidencia, sin campos de reintento/hash.
+  GET orientativo; POST bloquea la misma fila incident que usa crear OT.
+- [Contrato e invariantes de cierre](incident-closure-contract.md).
