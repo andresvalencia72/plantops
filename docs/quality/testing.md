@@ -62,6 +62,83 @@ CSRF, clave inválida, replay sin duplicar auditoría, concurrencia de
 frente a un fallo SQL y trigger append-only. Las nuevas migraciones se
 ejecutan únicamente en la BD de pruebas `*_test` habilitada.
 
+## Evidencia UC-04 en PostgreSQL descartable (PR draft)
+
+`apps/api/test/uc04-corrective.integration-spec.ts` y
+`uc04-corrective-http.integration-spec.ts` ejercitan la creación correctiva
+con sesiones reales sintéticas, control de tenant, JSON estricto, CSRF,
+idempotencia, constraints FK y auditoría append-only. Se incluyen 16
+creaciones concurrentes que solo cambian una vez el estado de incidencia,
+15 reintentos simultáneos que insertan una única orden y una prueba de
+rollback al fallar la escritura de auditoría. No cubre todavía cierre
+concurrente: falta implementar UC-08 y su bloqueo sobre la misma incidencia.
+
+## Evidencia UC-04 — lectura de órdenes (PR draft posterior)
+
+Los tests de `work-order-read.integration-spec.ts` y la ampliación de
+`uc04-corrective-http.integration-spec.ts` validan listados/detalles reales
+con PostgreSQL, límites por tenant, respuestas 401/403/404/400, redacción
+de identificadores internos y keyset con fechas de microsegundos. En React,
+`api-work-orders-section.test.tsx` y `api-client.test.ts` verifican estados
+vacíos, error, reintento, sesión, cambio de organización y datos malformados.
+Los E2E `work-order-read-real-api.e2e.ts` utilizan Chrome + NestJS + PG
+con sesiones sintéticas reales, sin modificar el piloto.
+
+## UC-04 — creación correctiva desde la UI aislada
+
+El formulario `api-create-corrective-order.tsx` y el diario
+`order-retry-journal.ts` tienen tests de validación, firma SHA-256,
+confirmación explícita, reintento idéntico tras error y remount, y descarte
+de doble confirmación. Los E2E Chrome + NestJS + PostgreSQL reales observan
+el estado y auditoría con `inspect-isolated-corrective.mjs` solo sobre
+`plantops_s1_test`, incluidos dos órdenes y una única transición, pérdida
+de respuesta y bloqueo de escrituras para miembro/técnico/anónimo.
+[Véase alcance y pruebas](uc04-isolated-create-ui.md).
+
+## UC-05 — asignación auditada
+
+7 pruebas nuevas con PostgreSQL real en `uc05-assign.integration-spec.ts`,
+2 HTTP en `uc04-corrective-http.integration-spec.ts` y pruebas React/Chrome
+para roles, múltiples cambios históricos, concurrencia, clave idempotente,
+versión esperada, rollback por error de auditoría, CSRF y aislamiento de tenant.
+[Evidencia y contrato](../architecture/work-order-assignment-contract.md).
+
+## UC-06 — ejecución y finalización
+
+8 pruebas PostgreSQL reales para permisos del técnico actual, transición,
+rollback, inmutabilidad, reintento 12× y carrera UC-05 vs inicio; dos pruebas
+HTTP extra para cookies, CSRF, GET, 401/403/409 y replays; React Vitest
+para confirmación y diario, y Chrome + API NestJS + PostgreSQL descartable
+para el flujo completo y pérdida de respuesta al finalizar.
+[Contrato y evidencia](../architecture/work-order-execution-contract.md).
+
+## UC-07 — cancelación protegida
+
+7 pruebas PostgreSQL reales, 2 HTTP, 6 unitarias React y 2 Chrome con NestJS
+PostgreSQL descartable. Incluye concurrencia contra UC-06 completado, rollback
+de auditoría, POST duplicado sin doble evento, 401/403/404/409 y replay tras
+respuesta HTTP perdida. [Contrato UC-07](../architecture/work-order-cancellation-contract.md).
+
+## UC-08 — cierre seguro frente a creación de OT
+
+9 integraciones PostgreSQL y 3 HTTP nuevas para cierre sin órdenes, con
+órdenes COMPLETED/CANCELLED, pendientes que bloquean y carrera con UC-04
+creando OT en paralelo; rollback de auditoría, reintentos concurrentes y
+permisos/CSRF. Vitest del formulario y del diario y Chrome + NestJS +
+PostgreSQL descartable para cierre con y sin órdenes y respuesta perdida.
+[Contrato e invariantes](../architecture/incident-closure-contract.md).
+
+## Ensayo de migración sobre datos históricos — auditoría del MVP
+
+Además de migrar bases vacías en los tests integrados, la CI ejecuta el job
+independiente **Legacy PostgreSQL upgrade rehearsal**: recrea el esquema
+anterior a órdenes (0000–0005), carga incidencias de dos empresas y una
+revisión auditada, migra a 0010 y comprueba preservación de datos,
+triggers, FKs tenant y reejecución idempotente. Usa un PostgreSQL desechable
+que debe estar vacío, permite solo loopback `plantops_s1_test` y requiere
+confirmación explícita. No utiliza ni modifica el piloto ni bases persistentes.
+[Resultado de auditoría y límites](mvp-integration-readiness.md).
+
 ## Seguridad: defensa en profundidad
 
 - Identidad autenticada y membresía vigente para el tenant activo.

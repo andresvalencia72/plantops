@@ -61,11 +61,26 @@ Sin integración en la UI del piloto ni despliegue público.
 
 **Precondiciones:** incidencia abierta, misma organización, activo consistente.
 
-**Entrada propuesta:** título/objetivo, descripción, criticidad y referencia de incidencia.
+**Entrada en primer corte backend:** título y descripción sobre una incidencia existente; el activo y la organización se derivan del servidor. La criticidad queda pendiente de modelar.
 
 **Resultado:** WorkOrder PENDING vinculada a una única incidencia y mismo activo. La primera orden lleva la incidencia a IN_PROGRESS.
 
 **Criterio:** una misma incidencia puede recibir varias órdenes; no se permite crear órdenes sobre CLOSED.
+
+**Estado técnico en PR draft UC-04:** POST protegido, idempotente y auditado
+con PostgreSQL real. La primera orden cambia UNDER_REVIEW → IN_PROGRESS;
+las siguientes mantienen el estado. Sin formulario React, asignación ni
+despliegue. [Contrato y pruebas](../architecture/work-orders-corrective-contract.md).
+
+**Lectura posterior en PR draft apilada:** listado y detalle GET de órdenes
+para miembros ACTIVE de la misma organización, integrados en el inspector
+de incidencias de la API. La UI de alta/asignación de órdenes continúa
+pendiente. [Pruebas de lectura](../quality/uc04-protected-read.md).
+
+**Alta posterior en laboratorio:** supervisor puede crear orden correctiva
+desde el inspector de la incidencia con validación y confirmación,
+reintento idempotente y recarga del servidor. Sin asignación aún.
+[Pruebas de escritura aislada](../quality/uc04-isolated-create-ui.md).
 
 ## UC-05 — Asignar o reasignar
 
@@ -77,6 +92,12 @@ Sin integración en la UI del piloto ni despliegue público.
 
 **Reasignación:** preservar técnico anterior, nuevo técnico, autor, fecha y motivo recomendado. Un técnico anterior no conserva permisos por haber sido responsable en el pasado.
 
+**Implementación en PR draft UC-05:** supervisor puede asignar desde `PENDING`
+y reasignar en `ASSIGNED` antes de ejecutar; técnicos ACTIVE de la misma
+organización, versión esperada, clave idempotente y evento inmutable.
+El motivo es opcional (recomendado). La UI se habilita solo en laboratorio.
+[Contrato técnico y pruebas](../architecture/work-order-assignment-contract.md).
+
 ## UC-06 — Ejecutar y completar orden
 
 **Actor:** técnico responsable actual.
@@ -85,6 +106,11 @@ Sin integración en la UI del piloto ni despliegue público.
 
 **Criterios:** no completar sin iniciar; no completar sin resultado; no operar sobre orden ajena o terminal.
 
+**Implementado en PR draft UC-06:** transiciones protegidas por técnico
+responsable ACTIVE, resultado obligatorio, eventos inmutables, idempotencia,
+concurrencia contra UC-05 y formulario React solo en laboratorio.
+[Contrato y pruebas](../architecture/work-order-execution-contract.md).
+
 ## UC-07 — Cancelar orden
 
 **Actor:** supervisor.
@@ -92,6 +118,11 @@ Sin integración en la UI del piloto ni despliegue público.
 **Precondición:** orden no terminal.
 
 **Resultado:** CANCELLED con razón obligatoria y huella de auditoría. Una orden CANCELLED no significa necesariamente que la incidencia esté solucionada.
+
+**PR draft UC-07:** supervisor ACTIVE cancela PENDING/ASSIGNED/IN_PROGRESS
+con motivo de 10–1000 caracteres, evento inmutable, lock compartido con
+UC-05/UC-06 e idempotencia. Formulario y recuperación solo en laboratorio.
+[Contrato y pruebas](../architecture/work-order-cancellation-contract.md).
 
 ## UC-08 — Cerrar incidencia
 
@@ -102,6 +133,12 @@ Sin integración en la UI del piloto ni despliegue público.
 **Caso B, con órdenes:** requiere todas terminales COMPLETED/CANCELLED y registra conclusión; no basta con el estado de una sola orden.
 
 **Criterio crítico:** cualquier orden activa bloquea el cierre. La comprobación es atómica frente a la creación simultánea de órdenes. UI deshabilitada **no equivale a enforcement**.
+
+**Implementación en PR draft UC-08:** cierre transaccional para supervisor ACTIVE
+con motivo, conclusión cuando hubo órdenes y comprobación de todos los estados
+terminales, bloqueando la misma fila de incidencia usada por UC-04. UI de
+confirmación y recuperación solo en laboratorio.
+[Contrato, invariantes y pruebas](../architecture/incident-closure-contract.md).
 
 ## UC-09 — Mantenimiento preventivo (posterior al MVP)
 
