@@ -3,8 +3,9 @@
 **Industrial maintenance and operations management, designed as a multi-tenant SaaS.**  
 **Gestión de mantenimiento y operaciones industriales, diseñada como un SaaS multiempresa.**
 
-> **Project status / Estado:** Sprint 1 · draft PRs include UI, NestJS, proposed DB schema and tested tenant boundaries; no real login or deployed DB.
-> **Estado del proyecto:** Sprint 1 · PR draft de UI, NestJS, esquema SQL y pruebas de tenant; sin login real ni BD desplegada.
+> **Estado / Status (2026-12-10):** Desarrollo activo. `main` contiene código React/TypeScript y NestJS/PostgreSQL, migraciones y pruebas. La documentación técnica registra autenticación por sesión y endpoints HTTP protegidos integrados; no existe un despliegue público verificado. / Active development: `main` contains frontend and backend code, migrations and tests; session authentication and protected endpoints are documented. No verified public deployment.
+>
+> [Código API / API code](apps/api/) · [Frontend](apps/web/) · [Documentación técnica / Engineering docs](docs/README.md) · [Pruebas E2E de incidencias / Incident E2E](docs/quality/incident-report-browser-e2e.md)
 
 [Español](#español) · [English](#english)
 
@@ -53,13 +54,13 @@ Estas son las decisiones funcionales de partida y pueden evolucionar con evidenc
 
 | Área | Candidato | Estado |
 | --- | --- | --- |
-| Frontend | React + TypeScript | Demo implementada, PR draft sin fusionar |
-| Backend | NestJS 12 + TypeScript | Base y consultas de tenant en PR draft; sin API privada |
-| Base de datos | PostgreSQL compartida + Drizzle | Migración propuesta; validada en PostgreSQL efímero de CI |
+| Frontend | React + TypeScript | Código en `main`; demo separada de datos reales según documentación técnica |
+| Backend | NestJS + TypeScript | Código en `main`; autenticación por sesión y endpoints protegidos documentados |
+| Base de datos | PostgreSQL + Drizzle | Esquema y migraciones; pruebas de integración documentadas |
 | Arquitectura | Monolito modular | ADR-0002 aceptado |
 | Desarrollo local | Docker Compose | Propuesto |
-| CI | GitHub Actions | Workflows por app en ramas draft |
-| Contratos y pruebas | OpenAPI, pruebas unitarias, integración y E2E | Por diseñar |
+| CI | GitHub Actions | Workflows versionados en `main`; no se afirma CI verde sin verificar la ejecución |
+| Contratos y pruebas | Vitest, integración y E2E | Scripts de pruebas en API y web; alcance y resultados en documentación técnica |
 
 Las elecciones se justificarán mediante decisiones arquitectónicas documentadas (**ADR**). No se introducirán microservicios, colas ni infraestructura adicional sin necesidad demostrable.
 
@@ -131,13 +132,13 @@ These are baseline product decisions and may evolve based on evidence and ADRs.
 
 | Area | Candidate | Status |
 | --- | --- | --- |
-| Frontend | React + TypeScript | Demo implemented in draft PRs |
-| Backend | NestJS 12 + TypeScript | Foundation and tenant queries in draft PRs; no private API yet |
-| Database | Shared PostgreSQL + Drizzle | Draft migration tested on ephemeral CI PostgreSQL |
+| Frontend | React + TypeScript | Code on `main`; demo remains separate from real data per technical documentation |
+| Backend | NestJS + TypeScript | Code on `main`; documented session authentication and protected endpoints |
+| Database | PostgreSQL + Drizzle | Schema and migrations; documented integration tests |
 | Architecture | Modular monolith | ADR-0002 accepted |
 | Local development | Docker Compose | Proposed |
-| CI | GitHub Actions | Per-app workflows in draft branches |
-| API contracts and testing | OpenAPI, unit, integration, and E2E tests | To be designed |
+| CI | GitHub Actions | Versioned workflows on `main`; no unverified passing-CI claim |
+| API contracts and testing | Vitest, integration and E2E | Test scripts in API and web; see engineering documentation for scope and evidence |
 
 Choices will be justified through **architecture decision records (ADRs)**. Microservices, message queues, and additional infrastructure will only be introduced when they solve a demonstrated problem.
 
@@ -167,4 +168,4 @@ Choices will be justified through **architecture decision records (ADRs)**. Micr
 ---
 
 **Maintainer / Responsable:** [Andrés Valencia](https://github.com/andresvalencia72)  
-**Status / Estado:** Planning — not yet implemented / Planificación — todavía sin implementar.
+**Status / Estado:** Active development, no verified public deployment / Desarrollo activo, sin despliegue público verificado.
