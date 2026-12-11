@@ -3,11 +3,36 @@
 **Industrial maintenance and operations management, designed as a multi-tenant SaaS.**  
 **Gestión de mantenimiento y operaciones industriales, diseñada como un SaaS multiempresa.**
 
-> **Estado / Status (2026-12-10):** Desarrollo activo. `main` contiene código React/TypeScript y NestJS/PostgreSQL, migraciones y pruebas. La documentación técnica registra autenticación por sesión y endpoints HTTP protegidos integrados; no existe un despliegue público verificado. / Active development: `main` contains frontend and backend code, migrations and tests; session authentication and protected endpoints are documented. No verified public deployment.
+> **Estado / Status (2026-12-11):** Desarrollo activo. La [PR #107](https://github.com/andresvalencia72/plantops/pull/107) integró el catálogo de activos, la lectura de órdenes y la demo accesible en `main`. La revisión de integración superó API quality, Frontend quality y 26/26 E2E con navegador, NestJS y PostgreSQL desechable. Demo local con datos ficticios; no hay despliegue público verificado. / Active development: PR #107 merged asset catalog, work-order reads and accessible demo into `main`; its integration checks passed API, frontend and 26/26 real browser/NestJS/disposable PostgreSQL E2E tests. Local synthetic demo; no verified public deployment.
 >
 > [Código API / API code](apps/api/) · [Frontend](apps/web/) · [Documentación técnica / Engineering docs](docs/README.md) · [Pruebas E2E de incidencias / Incident E2E](docs/quality/incident-report-browser-e2e.md)
 
 [Español](#español) · [English](#english)
+
+## Try the demo / Prueba la demo
+
+**Local, synthetic data only / Local, solo datos ficticios.** No database, credentials or backend required. No requiere base de datos, credenciales ni backend. Use Node.js 24 (the frontend CI version) and npm; run from a clean clone in a POSIX-compatible shell.
+
+```bash
+git clone https://github.com/andresvalencia72/plantops.git
+cd plantops/apps/web
+npm ci --no-audit --no-fund
+VITE_PLANTOPS_APP_SURFACE=demo npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+Open the loopback URL printed by Vite (normally `http://127.0.0.1:4173`). Explore **Activos / Incidencias / Órdenes de trabajo** and their detail panels. This preview uses synthetic records; it does not represent live customer data, real write authorization or a deployed SaaS. Do not enable `isolated-test` or the authenticated surface for a public demo.
+
+### Evidence / Evidencias
+
+| Check | Evidence at integration commit `5957ed0` |
+| --- | --- |
+| Frontend quality | [Passed](https://github.com/andresvalencia72/plantops/actions/runs/48768209834) |
+| API quality | [Passed](https://github.com/andresvalencia72/plantops/actions/runs/48768209844) |
+| Real browser + disposable PostgreSQL | [26/26 passed](https://github.com/andresvalencia72/plantops/actions/runs/48768209775) |
+| Integration in main | [Merge eb3d05b](https://github.com/andresvalencia72/plantops/commit/eb3d05b660e84305baed36c35303fdc2ed41a270) |
+
+These results refer to the tested PR revision, not a blanket claim about every later commit or the production pilot. The local quickstart is derived from the versioned package scripts and CI configuration; a separate clean-clone execution of this exact command sequence is still pending. For architecture and quality boundaries, see [technical documentation](docs/README.md).
 
 ---
 
@@ -168,4 +193,4 @@ Choices will be justified through **architecture decision records (ADRs)**. Micr
 ---
 
 **Maintainer / Responsable:** [Andrés Valencia](https://github.com/andresvalencia72)  
-**Status / Estado:** Active development, no verified public deployment / Desarrollo activo, sin despliegue público verificado.
+**Status / Estado:** Active development, local synthetic demo; no verified public deployment / Desarrollo activo, demo local ficticia; sin despliegue público verificado.
