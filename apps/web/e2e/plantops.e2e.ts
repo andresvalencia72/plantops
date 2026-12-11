@@ -195,3 +195,20 @@ test('demo controls use Spanish accessible labels and current dashboard copy', a
   await page.getByRole('button', { name: 'Nueva incidencia' }).click()
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Cerrar' })).toBeVisible()
 })
+
+test('built demo ignores API surface query and does not request protected endpoints', async ({ page }) => {
+  test.skip(process.env.PLANTOPS_E2E_PREVIEW !== '1', 'Explicit production demo preview only')
+  const protectedRequests: string[] = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (/^\/(api|auth)(\/|$)/.test(path)) protectedRequests.push(path)
+  })
+  await page.goto('/?source=api')
+  await expect(page.getByRole('heading', { name: 'Vista general' })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'Navegación principal' })
+  for (const screen of ['Activos', 'Incidencias', 'Órdenes de trabajo']) {
+    await nav.getByRole('button', { name: screen, exact: true }).click()
+    await expect(page.getByRole('heading', { name: screen, exact: true })).toBeVisible()
+  }
+  expect(protectedRequests).toEqual([])
+})
