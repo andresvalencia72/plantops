@@ -3,13 +3,15 @@
 **Industrial maintenance and operations management, designed as a multi-tenant SaaS.**  
 **Gestión de mantenimiento y operaciones industriales, diseñada como un SaaS multiempresa.**
 
-> **Estado / Status (2026-12-11):** Desarrollo activo. La [PR #107](https://github.com/andresvalencia72/plantops/pull/107) integró el catálogo de activos, la lectura de órdenes y la demo accesible en `main`. La revisión de integración superó API quality, Frontend quality y 26/26 E2E con navegador, NestJS y PostgreSQL desechable. Demo local con datos ficticios; no hay despliegue público verificado. / Active development: PR #107 merged asset catalog, work-order reads and accessible demo into `main`; its integration checks passed API, frontend and 26/26 real browser/NestJS/disposable PostgreSQL E2E tests. Local synthetic demo; no verified public deployment.
+> **Estado / Status (2026-12-11):** Desarrollo activo. La [PR #107](https://github.com/andresvalencia72/plantops/pull/107) integró el catálogo de activos, la lectura de órdenes y la demo accesible en `main`. La revisión de integración superó API quality, Frontend quality y 26/26 E2E con navegador, NestJS y PostgreSQL desechable. Demo estática pública verificada con datos ficticios; no hay despliegue público del producto autenticado. / Active development: PR #107 merged asset catalog, work-order reads and accessible demo into `main`; its integration checks passed API, frontend and 26/26 real browser/NestJS/disposable PostgreSQL E2E tests. Verified public static synthetic demo; no public authenticated product deployment.
 >
 > [Código API / API code](apps/api/) · [Frontend](apps/web/) · [Documentación técnica / Engineering docs](docs/README.md) · [Pruebas E2E de incidencias / Incident E2E](docs/quality/incident-report-browser-e2e.md)
 
 [Español](#español) · [English](#english)
 
 ## Try the demo / Prueba la demo
+
+**[Open the public interactive demo / Abrir demo interactiva](https://razonko.com/demos/plantops/)** — synthetic data only, no API or login. [Public HTTPS browser verification](https://github.com/andresvalencia72/portfolio/actions/runs/48773598208) passed on 2026-12-11, source revision `ba787f1`, desktop and mobile, no off-path requests. The static release is hosted in the portfolio; it is not the authenticated SaaS.
 
 **Local, synthetic data only / Local, solo datos ficticios.** No database, credentials or backend required. No requiere base de datos, credenciales ni backend. Use Node.js 24 (the frontend CI version) and npm; run from a clean clone in a POSIX-compatible shell.
 
@@ -34,7 +36,7 @@ Open the loopback URL printed by Vite (normally `http://127.0.0.1:4173`). Explor
 
 These results refer to the tested PR revision, not a blanket claim about every later commit or the production pilot.
 
-**Quickstart verification (2026-12-11):** [PR #109](https://github.com/andresvalencia72/plantops/pull/109), tested revision `ba787f1`, ran `npm ci`, the explicit demo build and loopback preview on a fresh CI checkout. [Frontend workflow](https://github.com/andresvalencia72/plantops/actions/runs/48770843759): 13/13 production-demo browser checks passed, including asset/incident/order navigation, mobile and keyboard behavior, and no protected API/auth requests when `?source=api` is supplied. [Isolated integration workflow](https://github.com/andresvalencia72/plantops/actions/runs/48770843754): 26/26 real browser/NestJS/disposable PostgreSQL tests passed. The [synthetic build and screenshots](https://github.com/andresvalencia72/plantops/actions/runs/48770843759/artifacts/16516410897) are a temporary Actions artifact (sign-in may be required; expires 2026-12-18), not a public deployment. For architecture and quality boundaries, see [technical documentation](docs/README.md).
+**Quickstart verification (2026-12-11):** [PR #109](https://github.com/andresvalencia72/plantops/pull/109), tested revision `ba787f1`, ran `npm ci`, the explicit demo build and loopback preview on a fresh CI checkout. [Frontend workflow](https://github.com/andresvalencia72/plantops/actions/runs/48770843759): 13/13 production-demo browser checks passed, including asset/incident/order navigation, mobile and keyboard behavior, and no protected API/auth requests when `?source=api` is supplied. [Isolated integration workflow](https://github.com/andresvalencia72/plantops/actions/runs/48770843754): 26/26 real browser/NestJS/disposable PostgreSQL tests passed. The [synthetic build and screenshots](https://github.com/andresvalencia72/plantops/actions/runs/48770843759/artifacts/16516410897) are a temporary Actions artifact (sign-in may be required; expires 2026-12-18), not the deployed static release. For architecture and quality boundaries, see [technical documentation](docs/README.md).
 
 ---
 
@@ -195,4 +197,4 @@ Choices will be justified through **architecture decision records (ADRs)**. Micr
 ---
 
 **Maintainer / Responsable:** [Andrés Valencia](https://github.com/andresvalencia72)  
-**Status / Estado:** Active development, local synthetic demo; no verified public deployment / Desarrollo activo, demo local ficticia; sin despliegue público verificado.
+**Status / Estado:** Active development, verified public synthetic demo; no authenticated product deployment / Desarrollo activo, demo ficticia pública verificada; sin despliegue del producto autenticado.
