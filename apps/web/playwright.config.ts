@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const testPort = process.env.PLANTOPS_E2E_PORT ?? '5184'
+const preview = process.env.PLANTOPS_E2E_PREVIEW === '1'
 
 export default defineConfig({
   testDir: './e2e',
@@ -22,9 +23,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port ' + testPort + ' --strictPort',
+    command: (preview ? 'npm run preview' : 'npm run dev') +
+      ' -- --host 127.0.0.1 --port ' + testPort + ' --strictPort',
     url: 'http://127.0.0.1:' + testPort + '/',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !preview && !process.env.CI,
     timeout: 30_000,
   },
 })
