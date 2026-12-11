@@ -32,7 +32,9 @@ Open the loopback URL printed by Vite (normally `http://127.0.0.1:4173`). Explor
 | Real browser + disposable PostgreSQL | [26/26 passed](https://github.com/andresvalencia72/plantops/actions/runs/48768209775) |
 | Integration in main | [Merge eb3d05b](https://github.com/andresvalencia72/plantops/commit/eb3d05b660e84305baed36c35303fdc2ed41a270) |
 
-These results refer to the tested PR revision, not a blanket claim about every later commit or the production pilot. The local quickstart is derived from the versioned package scripts and CI configuration; a separate clean-clone execution of this exact command sequence is still pending. For architecture and quality boundaries, see [technical documentation](docs/README.md).
+These results refer to the tested PR revision, not a blanket claim about every later commit or the production pilot.
+
+**Quickstart verification (2026-12-11):** [PR #109](https://github.com/andresvalencia72/plantops/pull/109), tested revision `ba787f1`, ran `npm ci`, the explicit demo build and loopback preview on a fresh CI checkout. [Frontend workflow](https://github.com/andresvalencia72/plantops/actions/runs/48770843759): 13/13 production-demo browser checks passed, including asset/incident/order navigation, mobile and keyboard behavior, and no protected API/auth requests when `?source=api` is supplied. [Isolated integration workflow](https://github.com/andresvalencia72/plantops/actions/runs/48770843754): 26/26 real browser/NestJS/disposable PostgreSQL tests passed. The [synthetic build and screenshots](https://github.com/andresvalencia72/plantops/actions/runs/48770843759/artifacts/16516410897) are a temporary Actions artifact (sign-in may be required; expires 2026-12-18), not a public deployment. For architecture and quality boundaries, see [technical documentation](docs/README.md).
 
 ---
 
