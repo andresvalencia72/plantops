@@ -1,6 +1,8 @@
 # Documentación técnica — PlantOps
 
-**Estado:** desarrollo Sprint 1, PR #47–#50 integradas en `main`; #51–#58 pendientes · **Última revisión:** 2026-12-01 · **Idioma:** español (README público ES/EN).
+**Estado actual (2026-12-11):** integración #107 en `main` (`eb3d05b`); demo local y superficies autenticadas separadas; sin despliegue público verificado. · **Idioma:** español (README público ES/EN).
+
+**Actualización de integración (2026-12-11):** la [PR #107](https://github.com/andresvalencia72/plantops/pull/107) incorpora catálogo de activos, lectura global de órdenes y demo accesible. La revisión `5957ed0` superó API quality, Frontend quality y [26/26 pruebas E2E con navegador y PostgreSQL desechable](https://github.com/andresvalencia72/plantops/actions/runs/48768209775). Ver [arranque rápido de demo local](../README.md#try-the-demo--prueba-la-demo). No implica habilitar escrituras del piloto, validar todos los casos UC-01–08 ni desplegar el producto. Las referencias siguientes a PR pendientes y estado 01/12 son un registro histórico, no una lista actual de integración.
 
 Este directorio es la **fuente de verdad técnica** del proyecto. El [README raíz](../README.md) presenta el producto al público; los documentos de aquí especifican sus reglas, decisiones, arquitectura candidata y criterios de calidad. El tablero de GitHub contiene trabajo accionable y los PR contienen evidencia de implementación. Notion enlaza el estado del proyecto, no duplica estos documentos.
 
