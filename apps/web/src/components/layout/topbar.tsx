@@ -25,7 +25,7 @@ export function Topbar({
         </Button>
         <span className="text-[13px] font-medium text-muted-foreground">Operaciones</span>
         <span aria-hidden="true" className="text-border">/</span>
-        <span className="text-[13px] font-semibold">{screen === 'overview' ? 'Vista general' : 'Incidencias'}</span>
+        <span className="text-[13px] font-semibold">{screen === 'overview' ? 'Vista general' : screen === 'orders' ? 'Órdenes de trabajo' : screen === 'assets' ? 'Activos' : 'Incidencias'}</span>
       </div>
       <div className="flex items-center gap-2">
         {import.meta.env.DEV && (
@@ -54,7 +54,7 @@ export function Topbar({
         >
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17}/>}
         </Button>
-        <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground sm:flex" aria-label="Perfil de demostración">
+        <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground sm:flex" aria-hidden="true">
           <UserRound size={16} aria-hidden="true"/>
         </div>
       </div>
