@@ -65,6 +65,25 @@ jobs:
 
       - name: Browser smoke tests
         run: npm run test:e2e
+      - name: Verify the built synthetic demo using the README quickstart
+        env:
+          VITE_PLANTOPS_APP_SURFACE: demo
+          PLANTOPS_E2E_PREVIEW: '1'
+          PLANTOPS_E2E_PORT: '4173'
+        run: |
+          npm run build
+          npm run test:e2e -- e2e/plantops.e2e.ts --output=test-results-demo-preview
+
+      - name: Archive verified demo screenshots and static build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plantops-synthetic-demo
+          path: |
+            apps/web/dist/
+            apps/web/test-results-demo-preview/**/*.png
+          retention-days: 7
+
       - name: Supervisor review in isolated browser lab
         env:
           VITE_PLANTOPS_ENABLE_REPORTS: isolated-test
